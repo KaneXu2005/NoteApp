@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: wall
+      POSTGRES_USER: wall
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # No "ports:" here. Only the web container can talk to the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wall -d wall"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./web
+    environment:
+      DB_HOST: db
+      DB_NAME: wall
+      DB_USER: wall
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # 127.0.0.1 = only this laptop can open the wall. Not the whole Wi-Fi.
+      - "127.0.0.1:8082:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # A tool for the lab. It does not start with the wall.
+  prove:
+    image: python:3.11-slim
+    profiles: ["tools"]
+    working_dir: /project
+    volumes:
+      - .:/project:ro
+    command: python -u prove.py http://web:5000
+    depends_on:
+      - web
+
+volumes:
+  pgdata:

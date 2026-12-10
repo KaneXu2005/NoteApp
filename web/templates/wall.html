@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>The Wall</title>
+  <style>
+    body { margin: 0; background: #14213d; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0; padding: 28px 20px 4px; text-align: center; }
+    .tagline { margin: 0 0 20px; text-align: center; color: #9fb3d9; }
+    .wall { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; }
+    .confession { background: #fff; color: #14213d; border-radius: 12px; padding: 16px 20px; margin: 14px 0; }
+    .hearts { display: block; margin-top: 8px; color: #e63946; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>The Wall</h1>
+  <p class="tagline">Say it. Nobody knows it is you.</p>
+  <div class="wall">
+    {% for body, hearts in confessions %}
+    <div class="confession">
+      {{ body }}
+      <span class="hearts">&#9829; {{ hearts }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>
