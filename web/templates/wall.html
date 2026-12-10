@@ -2,26 +2,79 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>The Wall</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blue Hour Wall</title>
   <style>
-    body { margin: 0; background: #14213d; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
-    h1 { margin: 0; padding: 28px 20px 4px; text-align: center; }
-    .tagline { margin: 0 0 20px; text-align: center; color: #9fb3d9; }
-    .wall { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; }
-    .confession { background: #fff; color: #14213d; border-radius: 12px; padding: 16px 20px; margin: 14px 0; }
-    .hearts { display: block; margin-top: 8px; color: #e63946; font-weight: bold; }
+    :root {
+      color-scheme: dark;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #f5f1ff;
+      background: #121621;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #303f69, #121621 52rem);
+    }
+    header { padding: clamp(2.5rem, 9vw, 5rem) 1rem 2rem; text-align: center; }
+    h1 { margin: 0; font: 500 clamp(2.5rem, 8vw, 4.5rem)/1.08 Georgia, serif; }
+    .tagline { margin: .75rem 0 0; color: #d3daef; }
+    main { max-width: 40rem; margin: auto; padding: 0 1rem 3rem; }
+    form, .confession { padding: 1.15rem; border-radius: .9rem; }
+    form { background: #202a42; border: 1px solid #536281; }
+    label { display: block; margin-bottom: .35rem; font-weight: 650; }
+    .hint { margin: 0 0 .65rem; color: #d3daef; font-size: .9rem; }
+    .error { margin: 0 0 .65rem; color: #ffd1d8; }
+    textarea, button { font: inherit; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 6rem;
+      box-sizing: border-box;
+      resize: vertical;
+      padding: .65rem .75rem;
+      color: inherit;
+      background: #161e30;
+      border: 1px solid #8190ac;
+      border-radius: .5rem;
+    }
+    button {
+      margin-top: .8rem;
+      padding: .55rem 1rem;
+      border: 0;
+      border-radius: .45rem;
+      color: #17213a;
+      background: #c9d7ff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #e3eaff; }
+    :focus-visible { outline: 2px solid #f7cfe0; outline-offset: 3px; }
+    h2 { margin: 1.75rem 0 .75rem; font-size: 1.05rem; }
+    .confession { margin: .75rem 0; background: #f4f1fb; color: #1d2540; }
+    .body { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .hearts { display: block; margin-top: .55rem; color: #8c2857; font-weight: 650; }
   </style>
 </head>
 <body>
-  <h1>The Wall</h1>
-  <p class="tagline">Say it. Nobody knows it is you.</p>
-  <div class="wall">
+  <header>
+    <h1>Blue Hour Wall</h1>
+    <p class="tagline">An anonymous wall for invented confessions.</p>
+  </header>
+  <main>
+    <form action="{{ url_for('confess') }}" method="post">
+      <label for="body">Your confession</label>
+      <p class="hint" id="body-hint">Up to {{ limit }} characters. Use fictional details and leave out web links.</p>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <textarea id="body" name="body" rows="3" required aria-describedby="body-hint"></textarea>
+      <button type="submit">Post anonymously</button>
+    </form>
+    <h2>Latest confessions</h2>
     {% for body, hearts in confessions %}
-    <div class="confession">
-      {{ body }}
-      <span class="hearts">&#9829; {{ hearts }}</span>
-    </div>
+    <article class="confession">
+      <p class="body">{{ body }}</p>
+      <span class="hearts"><span aria-hidden="true">&#9829;</span> {{ hearts }} likes</span>
+    </article>
     {% endfor %}
-  </div>
+  </main>
 </body>
 </html>
