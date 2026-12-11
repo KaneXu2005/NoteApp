@@ -12,7 +12,11 @@ import unittest
 from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
-with patch.dict(os.environ, {"JWT_SECRET": secrets.token_hex(32)}):
+with patch.dict(os.environ, {
+    "JWT_SECRET": secrets.token_hex(32),
+    "POSTGRES_PASSWORD": secrets.token_hex(32),
+    "SECRET_KEY": secrets.token_hex(32),
+}):
     import app as notesapp
 
 

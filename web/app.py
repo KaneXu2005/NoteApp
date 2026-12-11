@@ -29,11 +29,15 @@ from flask import (
 DB_HOST = os.environ.get("DB_HOST", "db")
 DB_NAME = os.environ.get("DB_NAME", "notesapp")
 DB_USER = os.environ.get("DB_USER", "notesapp")
-DB_PASSWORD = os.environ.get("POSTGRES_PASSWORD", "notesapp_pg_pw_2024")
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if len(JWT_SECRET.encode("utf-8")) < 32:
     raise ValueError("JWT_SECRET must be at least 32 bytes; run scripts/setup_secrets.py")
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-session-key")
+DB_PASSWORD = os.environ.get("POSTGRES_PASSWORD", "")
+if not DB_PASSWORD:
+    raise ValueError("POSTGRES_PASSWORD is required; run scripts/setup_secrets.py")
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if len(SECRET_KEY.encode("utf-8")) < 32:
+    raise ValueError("SECRET_KEY must be at least 32 bytes; run scripts/setup_secrets.py")
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY

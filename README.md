@@ -1,6 +1,6 @@
 # NotesApp
 
-**Student:** Xu Jiexiang (Kane)
+**Student:** Xu Jiexiang
 **Student ID:** 2023901702
 
 A small grades application used throughout the Computer Security course. Teachers
@@ -18,8 +18,9 @@ this version, run `python3 scripts/setup_secrets.py` to create the ignored local
 You need Docker with the Compose plugin.
 
 ```
-git clone git@github.com:KristenPire/NoteApp.git notesapp
+git clone https://github.com/KaneXu2005/NoteApp.git notesapp
 cd notesapp
+python3 scripts/setup_secrets.py
 docker compose up
 ```
 
@@ -29,6 +30,11 @@ automatically. When it is ready, open:
 ```
 http://localhost:8080
 ```
+
+For a database volume created before the Class 12 changes, apply the new
+password to the existing PostgreSQL role before rebuilding the web service. See
+the [Class 12 lab report](docs/class12-secrets-permissions-docker.md) for the
+upgrade commands and verification results.
 
 ## Test accounts
 
