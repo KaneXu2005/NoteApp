@@ -1,5 +1,7 @@
 # Class 4 — export integrity
 
+**Author:** Xu Jiexiang.
+
 The last line of `/export.csv` is `# HMAC-SHA256: <64 hex characters>`.
 The MAC covers the exact UTF-8 CSV bytes preceding that line, including the final CRLF.
 Verify the original binary file; spreadsheet software may change encoding/newlines and
