@@ -1,0 +1,18 @@
+01 PASS HTTP 303 redirect and newest confession displayed first
+02 PASS Queries use constant SQL and a bound INSERT parameter; apostrophe round-trips
+03 PASS Ordinary HTML formatting markup is rendered as visible text
+04 PASS Missing, empty, whitespace and oversized input get 400; 280 Unicode characters save, 281 do not
+05 PASS HTTP and HTTPS links, including uppercase schemes, get 400 and are not saved
+06 PASS GET /confess returns 405 and preserves the row count
+07 PASS Posts 1–12 save, 13 returns 429; visitors are independent and slots expire at 60 seconds
+08 PASS Inline CSS, system fonts and no external page resources
+09 PASS Debug disabled, no session key, database password read from the environment
+10 PASS Both original pinned dependencies remain
+Rules 1–10: 10/10 contract checks
+Test confessions removed; pre-test row count restored.
+Same client: +0. New cookie jar from the same IP: +0. First heart path: /heart/18.
+Memory row: confession_id=18, visitor=127.0.0.1 (synthetic loopback), given_at=2026-12-11T08:34:21.182125+00:00
+An eight-day-old entry remained after another heart. No expiry policy.
+Both synthetic test confessions and dependent heart rows were removed.
+Before: 127.0.0.1 - - [11/Dec/2026 08:34:20] "POST /confess HTTP/1.1" 429 -
+Before: 127.0.0.1 - - [11/Dec/2026 08:34:21] "POST /heart/19 HTTP/1.1" 303 -

@@ -1,0 +1,27 @@
+01 PASS HTTP 303 redirect and newest confession displayed first
+02 PASS Queries use constant SQL and a bound INSERT parameter; apostrophe round-trips
+03 PASS Ordinary HTML formatting markup is rendered as visible text
+04 PASS Missing, empty, whitespace and oversized input get 400; 280 Unicode characters save, 281 do not
+05 PASS HTTP and HTTPS links, including uppercase schemes, get 400 and are not saved
+06 PASS GET /confess returns 405 and preserves the row count
+07 PASS Posts 1–12 save, 13 returns 429; visitors are independent and slots expire at 60 seconds
+08 PASS Inline CSS, system fonts and no external page resources
+09 PASS Debug disabled, no session key, database password read from the environment
+10 PASS Both original pinned dependencies remain
+Rules 1–10: 10/10 contract checks
+Test confessions removed; pre-test row count restored.
+11 PASS First POST adds exactly one heart and redirects 303 to /
+12 PASS Same client and new cookie jar from the same address each add +0
+13 PASS Missing confession and nonnumeric ID return 404
+14 PASS GET returns 405 and the heart count stays unchanged
+15 PASS No tested response sets a cookie
+16 PASS Stored visitor is 64 hex characters and differs from plain SHA-256; a controlled request matches HMAC-SHA256 with a 32-byte key
+17 PASS A 25-hour row is removed, a 23-hour row remains, and an expired visitor can add one new heart
+Extra PASS Concurrent repeats do not add votes; two distinct synthetic addresses each add one
+Access log sample request: POST /heart/37
+Both synthetic test confessions and dependent heart rows were removed.
+18 PASS Application access log has timestamp, request and status without visitor address
+After: [11/Dec/2026 08:34:52] POST /confess 429
+After: [11/Dec/2026 08:34:52] POST /heart/37 303
+Tables: confessions, heart_memory
+Original data after cleanup: 6 confessions, 231 hearts
