@@ -19,8 +19,8 @@
     h1 { margin: 0; font: 500 clamp(2.5rem, 8vw, 4.5rem)/1.08 Georgia, serif; }
     .tagline { margin: .75rem 0 0; color: #d3daef; }
     main { max-width: 40rem; margin: auto; padding: 0 1rem 3rem; }
-    form, .confession { padding: 1.15rem; border-radius: .9rem; }
-    form { background: #202a42; border: 1px solid #536281; }
+    .confession-form, .confession { padding: 1.15rem; border-radius: .9rem; }
+    .confession-form { background: #202a42; border: 1px solid #536281; }
     label { display: block; margin-bottom: .35rem; font-weight: 650; }
     .hint { margin: 0 0 .65rem; color: #d3daef; font-size: .9rem; }
     .error { margin: 0 0 .65rem; color: #ffd1d8; }
@@ -52,7 +52,9 @@
     h2 { margin: 1.75rem 0 .75rem; font-size: 1.05rem; }
     .confession { margin: .75rem 0; background: #f4f1fb; color: #1d2540; }
     .body { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-    .hearts { display: block; margin-top: .55rem; color: #8c2857; font-weight: 650; }
+    .heart-button { margin-top: .55rem; padding: .3rem .6rem; color: #8c2857; background: #f0dce9; }
+    .heart-button:hover { background: #efd0e2; }
+    .heart-button:focus-visible { outline-color: #8c2857; }
   </style>
 </head>
 <body>
@@ -61,7 +63,7 @@
     <p class="tagline">An anonymous wall for invented confessions.</p>
   </header>
   <main>
-    <form action="{{ url_for('confess') }}" method="post">
+    <form class="confession-form" action="{{ url_for('confess') }}" method="post">
       <label for="body">Your confession</label>
       <p class="hint" id="body-hint">Up to {{ limit }} characters. Use fictional details and leave out web links.</p>
       {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -69,10 +71,12 @@
       <button type="submit">Post anonymously</button>
     </form>
     <h2>Latest confessions</h2>
-    {% for body, hearts in confessions %}
+    {% for confession_id, body, hearts in confessions %}
     <article class="confession">
       <p class="body">{{ body }}</p>
-      <span class="hearts"><span aria-hidden="true">&#9829;</span> {{ hearts }} likes</span>
+      <form method="post" action="{{ url_for('give_heart', confession_id=confession_id) }}" data-hearts="{{ hearts }}">
+        <button class="heart-button" type="submit" aria-label="Give a heart ({{ hearts }} total)"><span aria-hidden="true">&#9829;</span> {{ hearts }}</button>
+      </form>
     </article>
     {% endfor %}
   </main>

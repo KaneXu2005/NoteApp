@@ -1,13 +1,19 @@
 """The Wall: an anonymous confession wall."""
+import hmac
 import os
+import re
+import secrets
+import sys
 from collections import Counter, deque
 from contextlib import closing
+from datetime import timedelta
 from threading import Lock
 from time import monotonic
 
 import psycopg2
 from flask import Flask, abort, redirect, render_template, request, url_for
 from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.serving import WSGIRequestHandler
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -15,6 +21,9 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 CONFESSION_LIMIT = 280
 POST_LIMIT = 12
 WINDOW_SECONDS = 60
+HEART_RETENTION = timedelta(hours=24)
+VISITOR_KEY = secrets.token_bytes(32)
+CONFESSION_ID = re.compile(r"[0-9]{1,10}")
 post_times = deque()
 posts_by_visitor = Counter()
 post_lock = Lock()
@@ -29,9 +38,33 @@ def database():
     )
 
 
+def prepare_database():
+    with closing(database()) as connection, connection, connection.cursor() as cursor:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS heart_memory (
+                confession_id INTEGER NOT NULL REFERENCES confessions (id) ON DELETE CASCADE,
+                visitor TEXT NOT NULL,
+                given_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (confession_id, visitor)
+            )
+        """)
+        forget_old_hearts(cursor)
+
+
+def forget_old_hearts(cursor):
+    cursor.execute(
+        "DELETE FROM heart_memory WHERE given_at <= now() - %s", (HEART_RETENTION,)
+    )
+
+
+def visitor_fingerprint():
+    address = request.remote_addr or ""
+    return hmac.digest(VISITOR_KEY, address.encode("ascii"), "sha256").hex()
+
+
 def newest_confessions():
     with closing(database()) as connection, connection.cursor() as cursor:
-        cursor.execute("SELECT body, hearts FROM confessions ORDER BY posted_at DESC, id DESC")
+        cursor.execute("SELECT id, body, hearts FROM confessions ORDER BY posted_at DESC, id DESC")
         return cursor.fetchall()
 
 
@@ -80,7 +113,7 @@ def confess():
     lowered_body = body.lower()
     if "http://" in lowered_body or "https://" in lowered_body:
         abort(400, "Remove web links from your confession before posting.")
-    if not reserve_post(request.remote_addr):
+    if not reserve_post(visitor_fingerprint()):
         return render_wall("Posting limit reached. Try again in a minute."), 429
 
     with closing(database()) as connection, connection, connection.cursor() as cursor:
@@ -89,5 +122,45 @@ def confess():
     return redirect(url_for("wall"), code=303)
 
 
+@app.post("/heart/<confession_id>")
+def give_heart(confession_id):
+    if not CONFESSION_ID.fullmatch(confession_id) or not 1 <= int(confession_id) <= 2**31 - 1:
+        abort(404)
+    confession_id = int(confession_id)
+
+    with closing(database()) as connection, connection, connection.cursor() as cursor:
+        forget_old_hearts(cursor)
+        cursor.execute(
+            "SELECT id FROM confessions WHERE id = %s FOR NO KEY UPDATE", (confession_id,)
+        )
+        if cursor.fetchone() is None:
+            abort(404)
+
+        cursor.execute("""
+            INSERT INTO heart_memory (confession_id, visitor) VALUES (%s, %s)
+            ON CONFLICT (confession_id, visitor) DO NOTHING
+        """, (confession_id, visitor_fingerprint()))
+        if cursor.rowcount:
+            cursor.execute(
+                "UPDATE confessions SET hearts = hearts + 1 WHERE id = %s", (confession_id,)
+            )
+
+    return redirect(url_for("wall"), code=303)
+
+
+class PrivateRequestHandler(WSGIRequestHandler):
+    def log_request(self, code="-", size="-"):
+        method = self.command if self.command in {"GET", "HEAD", "POST", "OPTIONS"} else "OTHER"
+        path = getattr(self, "path", "").partition("?")[0]
+        if path not in {"/", "/confess"} and not re.fullmatch(r"/heart/[0-9]{1,10}", path):
+            path = "[unmatched]"
+        sys.stderr.write(f"[{self.log_date_time_string()}] {method} {path} {code}\n")
+
+    def log(self, type, message, *args):
+        # Malformed requests can contain raw request text in Werkzeug's diagnostics.
+        sys.stderr.write(f"[{self.log_date_time_string()}] HTTP request handling error\n")
+
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    prepare_database()
+    app.run(host="0.0.0.0", port=5000, debug=False, request_handler=PrivateRequestHandler)
