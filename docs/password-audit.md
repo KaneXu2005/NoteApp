@@ -1,6 +1,6 @@
 # Class 5 — Password storage audit
 
-Operator: 汪芮. Date: 2026-10-22. No partner or pre-experiment prediction is invented.
+Operator: Xu Jiexiang. Date: 2026-10-22. No partner or pre-experiment prediction is invented.
 Course instructions: https://kristenpire.github.io/epita-security-labs/class5/password-audit/
 The live lab has changed since the slide example: it now supplies about 190 common
 passwords, of which this downloaded file contains 170 nonempty entries.

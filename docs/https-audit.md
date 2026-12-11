@@ -1,6 +1,6 @@
 # Class 5 — NotesApp transit audit
 
-**Operator:** 汪芮. Individual execution; no partner identity or classroom prediction is fabricated.
+**Operator:** Xu Jiexiang. Individual execution; no partner identity or classroom prediction is fabricated.
 **Date:** 2026-10-22. Course source: [Traffic-in-transit audit](https://kristenpire.github.io/epita-security-labs/class5/https-lab/).
 
 ## Finding 1 — readable credentials on HTTP
