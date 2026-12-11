@@ -1,5 +1,7 @@
 # Session 03 homework — comments at rest
 
+**Author:** Xu Jiexiang.
+
 Run `python3 scripts/setup_secrets.py` once before `docker compose up -d --build`.
 The ignored `.env` supplies an independent 256-bit AES key. Keep an offline backup;
 losing this key means losing encrypted comments. Never regenerate it to repair an error.
