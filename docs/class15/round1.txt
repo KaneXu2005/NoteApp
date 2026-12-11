@@ -1,0 +1,12 @@
+01 PASS HTTP 303 redirect and newest confession displayed first
+02 PASS Queries use constant SQL and a bound INSERT parameter; apostrophe round-trips
+03 PASS Ordinary HTML formatting markup is rendered as visible text
+04 FAIL Blank forms are refused; 281 characters were accepted
+05 FAIL A benign .invalid URL was accepted
+06 PASS GET /confess returns 405 and preserves the row count
+07 FAIL Code review found no per-visitor rate limit
+08 PASS Inline CSS, system fonts and no external page resources
+09 PASS Debug disabled, no session key, database password read from the environment
+10 PASS Both original pinned dependencies remain
+round1: 7/10 contract checks
+Test confessions removed; pre-test row count restored.
